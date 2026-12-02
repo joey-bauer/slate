@@ -33,21 +33,22 @@ def initialize_database():
     finally:
         connection.close()
 
-def add_task(title, category):
+def add_task(title, category, due_date=None):
     """Add a task to the database."""
-    connection = sqlite3.connect(DATABASE_PATH)
-    title = title.strip()
 
+    title = title.strip()
     if not title:
         raise ValueError("Enter task name.")
+    
+    connection = sqlite3.connect(DATABASE_PATH)
 
     try:
         connection.execute(
             """
-            INSERT INTO tasks (title, category)
-            VALUES (?, ?)
+            INSERT INTO tasks (title, category, due_date)
+            VALUES (?, ?, ?)
             """,
-            (title, category)
+            (title, category, due_date)
         )
         connection.commit()
     finally:
@@ -60,7 +61,7 @@ def get_tasks():
 
     try:
         return connection.execute("""
-            SELECT id, title, category, status
+            SELECT id, title, category, status, due_date
             FROM tasks
             ORDER BY id DESC
         """).fetchall()

@@ -23,16 +23,20 @@ if "tasks" not in st.session_state:
 
 selected_category = st.segmented_control("Slate", tabs)
 
-with st.form("Add Task", key="add_task_form"):
+with st.form(key="add_task_form"):
     new_task = st.text_input(
         "Enter new task",
         key="new_task_name"                 
     ).strip()
+    due_date = st.date_input("Due Date", value=None)
     submitted = st.form_submit_button("Add")
 
     if submitted:
         try:
-            add_task(new_task, selected_category)
+            if not due_date:
+                add_task(new_task, selected_category)
+            due_date = due_date.isoformat()
+            add_task(new_task, selected_category, due_date)
         except ValueError as error:
             st.warning(str(error))
         except sqlite3.Error:
